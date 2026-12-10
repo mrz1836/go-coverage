@@ -86,7 +86,7 @@ func TestCreateComment(t *testing.T) {
 				case r.Method == "GET" && strings.Contains(r.URL.Path, "/comments"):
 					// Return existing comments
 					w.Header().Set("Content-Type", "application/json")
-					_ = json.NewEncoder(w).Encode(tt.existingComments)
+					assert.NoError(t, json.NewEncoder(w).Encode(tt.existingComments))
 				case r.Method == "POST" && strings.Contains(r.URL.Path, "/comments"):
 					// Create new comment
 					var req CommentRequest
@@ -96,7 +96,7 @@ func TestCreateComment(t *testing.T) {
 						Body: req.Body,
 					}
 					w.Header().Set("Content-Type", "application/json")
-					_ = json.NewEncoder(w).Encode(comment)
+					assert.NoError(t, json.NewEncoder(w).Encode(comment))
 				case r.Method == "PATCH" && strings.Contains(r.URL.Path, "/comments/"):
 					// Update existing comment
 					var req CommentRequest
@@ -106,7 +106,7 @@ func TestCreateComment(t *testing.T) {
 						Body: req.Body,
 					}
 					w.Header().Set("Content-Type", "application/json")
-					_ = json.NewEncoder(w).Encode(comment)
+					assert.NoError(t, json.NewEncoder(w).Encode(comment))
 				default:
 					t.Errorf("Unexpected request: %s %s", r.Method, r.URL.Path)
 					w.WriteHeader(http.StatusNotFound)
@@ -174,7 +174,7 @@ func TestCreateCommentError(t *testing.T) {
 				if r.Method == "GET" && strings.Contains(r.URL.Path, "/comments") {
 					// Return empty comments array
 					w.Header().Set("Content-Type", "application/json")
-					_ = json.NewEncoder(w).Encode([]Comment{})
+					assert.NoError(t, json.NewEncoder(w).Encode([]Comment{}))
 				} else {
 					w.WriteHeader(tt.statusCode)
 					_, _ = w.Write([]byte(tt.responseBody))
@@ -502,7 +502,7 @@ func TestFindCoverageCommentIntegration(t *testing.T) {
 		assert.Contains(t, r.URL.Path, "/comments")
 
 		w.Header().Set("Content-Type", "application/json")
-		_ = json.NewEncoder(w).Encode(comments)
+		assert.NoError(t, json.NewEncoder(w).Encode(comments))
 	}))
 	defer server.Close()
 
